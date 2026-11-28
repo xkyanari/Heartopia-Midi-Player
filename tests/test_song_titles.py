@@ -1,4 +1,4 @@
-"""Filename-derived song titles work without a Tk display."""
+
 import unittest
 from unittest.mock import Mock, patch
 

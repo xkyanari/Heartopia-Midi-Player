@@ -1,8 +1,8 @@
 import keyboard
 
 
-# IBM PC/AT set-1 scan codes for a US QWERTY keyboard layout.
-# Keeping these explicit avoids translating through the active Windows layout.
+
+
 US_SCAN_CODES = {
     "1": 2,
     "2": 3,
@@ -55,7 +55,7 @@ US_SCAN_CODES = {
 
 
 def create_key_descriptor(key_name):
-    """Return a layout-independent key descriptor for a US keyboard key."""
+    
     try:
         scan_code = US_SCAN_CODES[key_name]
     except KeyError as exc:

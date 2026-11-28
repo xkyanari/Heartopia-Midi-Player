@@ -1,4 +1,4 @@
-"""Runtime dependencies exclude the unrelated PyPI Tk placeholder."""
+
 from pathlib import Path
 import unittest
 

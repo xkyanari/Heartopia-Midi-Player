@@ -1,4 +1,4 @@
-"""Song-length cache, background length reading, and M3U playlists. No display needed."""
+
 from collections import deque
 from contextlib import ExitStack
 import os
@@ -70,10 +70,10 @@ class DurationCacheTests(unittest.TestCase):
     def test_bulk_load_shows_rows_at_once_and_fills_lengths_later(self):
         with patch.object(main.mido, "MidiFile", return_value=Mock(length=125)) as read:
             main.append_playlist_song(str(self.song), defer=True)
-            read.assert_not_called()  # Startup is not blocked on reading the file.
+            read.assert_not_called()  
             self.box.insert.assert_called_once_with(main.tk.END, ("Song", "--:--"))
             self.thread.return_value.start.assert_called_once_with()
-            main.read_pending_durations()  # What the worker thread runs.
+            main.read_pending_durations()  
         with patch.object(main, "save_durations") as save:
             main.poll_durations()
         self.box.update_row.assert_called_once_with(0, ("Song", "2:05"))
@@ -108,7 +108,7 @@ class DurationCacheTests(unittest.TestCase):
                 patch.object(main, "save_playlist") as save, patch.object(main, "set_status") as status, \
                 patch.object(main.mido, "MidiFile") as read:
             main.open_playlist()
-        read.assert_not_called()  # Lengths come from the playlist file.
+        read.assert_not_called()  
         self.assertEqual(main.playlist, [{"name": "Song", "path": str(self.song), "duration": 75}])
         self.box.clear.assert_called_once_with()
         save.assert_called_once_with()

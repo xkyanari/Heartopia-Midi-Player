@@ -1,4 +1,4 @@
-"""Two-column playlist with the index-based operations used by the player."""
+
 import tkinter as tk
 from tkinter import font as tkfont, ttk
 
@@ -9,7 +9,7 @@ class PlaylistView(ttk.Treeview):
     def __init__(self, parent, theme):
         self._font = tkfont.Font(root=parent, font=PLAYLIST_FONT)
         style = ttk.Style(parent)
-        # Only the tree area is needed: no native border or column headings.
+        
         style.layout("Playlist.Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
         style.configure(
             "Playlist.Treeview", background=theme.PANEL_COLOR,
@@ -27,7 +27,7 @@ class PlaylistView(ttk.Treeview):
         self.column("length", anchor=tk.E, width=width, minwidth=width, stretch=False)
 
     def _fit_length(self, values):
-        # Grow for unusually long durations, keeping the width fixed on resize.
+        
         width = self._font.measure(values[1]) + 12
         if width > self.column("length", "width"):
             self.column("length", width=width, minwidth=width)

@@ -1,4 +1,4 @@
-"""Settings logic needs no display; actual layout checks skip without Tk."""
+
 from contextlib import ExitStack, nullcontext
 import json
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Player presentation helpers; importing this module creates no widgets."""
+
 import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkfont
@@ -11,12 +11,12 @@ _subscribers = []
 
 
 def current():
-    """Return the active palette and layout data (also usable by other windows)."""
+    
     return _active
 
 
 def subscribe(callback):
-    """Callback receives the new theme; return an unsubscribe function."""
+    
     _subscribers.append(callback)
 
     def unsubscribe():
@@ -37,7 +37,7 @@ def set_theme(name):
 
 
 class MarqueeLabel(tk.Canvas):
-    """A single-line title that pauses and scrolls between its two ends."""
+    
 
     STEP = 2
     INTERVAL = 35
@@ -45,7 +45,7 @@ class MarqueeLabel(tk.Canvas):
 
     def __init__(self, parent, *, text, font, bg, fg):
         self._font = tkfont.Font(root=parent, font=font)
-        # Match a Label's vertical padding without requesting the text's width.
+        
         super().__init__(parent, width=1, height=self._font.metrics("linespace") + 4,
                          bg=bg, highlightthickness=0, bd=0)
         self._text = text
@@ -57,7 +57,7 @@ class MarqueeLabel(tk.Canvas):
         self._timer = None
         self._destroyed = False
         self.bind("<Configure>", self._restart)
-        # Also fires when a parent or Tcl destroys the widget.
+        
         self.bind("<Destroy>", self._on_destroy)
 
     def configure(self, cnf=None, **options):
@@ -113,7 +113,7 @@ class MarqueeLabel(tk.Canvas):
 
 
 class MidiVisualizer(tk.Canvas):
-    """Light pitch-group bars for held MIDI keys, without an animation timer."""
+    
 
     def __init__(self, parent):
         super().__init__(parent, width=72, height=72, bg=current().PANEL_COLOR,
@@ -123,8 +123,8 @@ class MidiVisualizer(tk.Canvas):
                      for i in range(12)]
 
     def show_keys(self, keys, key_order):
-        # Different instruments use different pitch ranges and keyboard maps.
-        # Playback keys are scan-code dictionaries, so compare by equality.
+        
+        
         ordered = []
         for key in key_order:
             if key not in ordered:
@@ -141,7 +141,7 @@ class MidiVisualizer(tk.Canvas):
 
 
 def button(parent, text, command, *, accent=False, **options):
-    """Build a flat button with disabled-aware hover feedback."""
+    
     widget = tk.Button(
         parent, text=text, command=command, relief=tk.FLAT, bd=0,
         highlightthickness=1, padx=5, pady=5, cursor="hand2",
@@ -152,7 +152,7 @@ def button(parent, text, command, *, accent=False, **options):
 
 
 def style_button(widget, *, accent=False):
-    """Refresh colours and hover bindings without changing command or state."""
+    
     background = current().ACCENT_COLOR if accent else current().BUTTON_COLOR
     hover = current().ACCENT_HOVER_COLOR if accent else current().HOVER_COLOR
     foreground = current().ACCENT_TEXT_COLOR if accent else current().BUTTON_TEXT_COLOR
@@ -172,7 +172,7 @@ def style_button(widget, *, accent=False):
 
 
 def style_combobox(root):
-    """Use clam elements only for the player selector, including on Windows."""
+    
     style = ttk.Style(root)
     for element in ("field", "downarrow", "padding", "textarea"):
         name = f"Player.Combobox.{element}"

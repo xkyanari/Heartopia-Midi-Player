@@ -1,4 +1,4 @@
-"""Fit parsed MIDI events to the selected instrument's range before playback. No Tk."""
+
 from app_config import (
     ARRANGE_ACCOMPANIMENT_HOLD_MS, ARRANGE_CHORD_WINDOW_MS, ARRANGE_DEFAULT_MAX_CHORD,
     ARRANGE_MAX_CHORD, ARRANGE_MAX_HELD_KEYS, ARRANGE_MIN_DURATION_MS, ARRANGE_MIN_HOLD_MS,
@@ -20,14 +20,14 @@ def note_name(number):
 
 
 def instrument_range(note_map):
-    """Return (lowest, highest, chromatic) for a {(name, octave): key} map."""
+    
     numbers = [note_number(name, octave) for name, octave in note_map]
     chromatic = any(number % 12 not in WHITE_PITCH_CLASSES for number in numbers)
     return min(numbers), max(numbers), chromatic
 
 
 def _weight(note):
-    # Long, loud notes matter most; cap duration so one held chord cannot dominate.
+    
     return min(max(note["duration"], 1), 1000) * note["velocity"]
 
 
@@ -40,7 +40,7 @@ def _fold(number, low, high):
 
 
 def _flatten(events):
-    """Absolute-time notes; parse_midi notes are (name, octave, duration_ms[, velocity])."""
+    
     notes, time = [], 0.0
     for delay, chord in events:
         time += delay
@@ -52,11 +52,7 @@ def _flatten(events):
 
 
 def _clean(notes):
-    """Drop transcription ghosts; keep everything if that would empty the song.
-
-    Ghosts are quiet. A loud note can be very short when the transcriber writes
-    a re-strike as a 1 ms note, so short notes are dropped only when also quiet.
-    """
+    
     kept = [note for note in notes if note["velocity"] >= ARRANGE_MIN_VELOCITY and
             (note["duration"] >= ARRANGE_MIN_DURATION_MS or
              note["velocity"] >= ARRANGE_SHORT_NOTE_MIN_VELOCITY)]
@@ -64,7 +60,7 @@ def _clean(notes):
 
 
 def _group_onsets(notes):
-    """Merge near-simultaneous onsets (staggered transcribed chords) into one chord."""
+    
     chords = []
     for note in sorted(notes, key=lambda note: (note["time"], note["number"])):
         if chords and (note["time"] - chords[-1][0]) * 1000 <= ARRANGE_CHORD_WINDOW_MS:
@@ -75,7 +71,7 @@ def _group_onsets(notes):
 
 
 def _best_shift(candidates, items, fits):
-    """No shift unless the best one fits clearly more weight (by the margin)."""
+    
     total = sum(weight for _, weight in items) or 1
     scores = {shift: sum(weight for number, weight in items if fits(number + shift))
               for shift in candidates}
@@ -84,12 +80,7 @@ def _best_shift(candidates, items, fits):
 
 
 def choose_transpose(chords, low, high, chromatic):
-    """One shift for the whole song: key for white-key instruments, then octave.
-
-    Songs stay where they are unless a shift clearly helps. The octave is judged
-    by the melody (top voice) only: out-of-range bass folds up harmlessly, so it
-    must not drag the whole song up an octave.
-    """
+    
     every = [(note["number"], _weight(note)) for _, chord in chords for note in chord]
     melody = [(top["number"], _weight(top)) for top in
               (max(chord, key=lambda note: note["number"]) for _, chord in chords)]
@@ -103,7 +94,7 @@ def choose_transpose(chords, low, high, chromatic):
 
 
 def _snap(number, used, previous):
-    """Move a black key to a free neighbouring white key, nearest the previous melody note."""
+    
     options = [candidate for candidate in (number - 1, number + 1) if candidate not in used]
     if not options:
         return None
@@ -113,13 +104,12 @@ def _snap(number, used, previous):
 
 
 def _rebow_limit(gap_ms):
-    """Longest hold that still leaves the key up before it is pressed again."""
+    
     return gap_ms - ARRANGE_REBOW_GAP_MS if gap_ms > 2 * ARRANGE_REBOW_GAP_MS else gap_ms / 2
 
 
 def shape_taps(arranged):
-    """Hold times for struck/plucked instruments: a fixed tap, let go early
-    enough before a repeat of the same key that the game sees a new press."""
+    
     next_press = {}
     for time, played in reversed(arranged):
         for note in played:
@@ -131,12 +121,7 @@ def shape_taps(arranged):
 
 
 def shape_sustain(arranged, max_hold):
-    """Hold times for bowed instruments, in place on [time, [[number, hold, velocity, melody]]].
-
-    The melody plays legato up to the next melody note; accompaniment is a short
-    tap; a key is let go before it is pressed again; and when too many keys would
-    be down at once, the accompaniment (then the oldest notes) is cut short.
-    """
+    
     next_press, next_onset = {}, None
     for time, played in reversed(arranged):
         for note in played:
@@ -150,14 +135,14 @@ def shape_sustain(arranged, max_hold):
             next_press[number] = time
         next_onset = time
 
-    active = []  # (end, start, note), sorted so cuts hit accompaniment, then oldest.
+    active = []  
     for time, played in arranged:
         active = [entry for entry in active if entry[0] > time]
         excess = len(active) + len(played) - ARRANGE_MAX_HELD_KEYS
         if excess > 0:
             active.sort(key=lambda entry: (entry[2][3], entry[1]))
             for _, start, note in active[:excess]:
-                # Whole ms: Tk timers reject fractions.
+                
                 note[1] = max(ARRANGE_MIN_HOLD_MS, int((time - start) * 1000))
             active = active[excess:]
         for note in played:
@@ -166,11 +151,7 @@ def shape_sustain(arranged, max_hold):
 
 
 def arrange(events, note_map, instrument=None):
-    """Return (events, report) with every note playable on `note_map`.
-
-    Events keep parse_midi's (delay, [(name, octave, ms, velocity)]) shape, but ms is
-    now how long to hold the key on this instrument rather than the note's length.
-    """
+    
     low, high, chromatic = instrument_range(note_map)
     max_chord = ARRANGE_MAX_CHORD.get(instrument, ARRANGE_DEFAULT_MAX_CHORD)
     source = _flatten(events)

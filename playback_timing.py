@@ -1,4 +1,4 @@
-"""Pause-aware playback time, independent of Tk and keyboard input."""
+
 import time
 
 
