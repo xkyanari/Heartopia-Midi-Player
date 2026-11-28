@@ -62,13 +62,13 @@ from app_config import (
 INSTRUMENT_DISPLAY_NAMES = {key: key.title() for key in INSTRUMENTS}
 INSTRUMENT_KEYS = {name: key for key, name in INSTRUMENT_DISPLAY_NAMES.items()}
 
-# App state
+
 player = None
 playlist = []
 current_index = None
 current_layout = DEFAULT_LAYOUT
 current_instrument = DEFAULT_INSTRUMENT
-loop_mode = "none"  # "none", "one", or "all"
+loop_mode = "none"  
 is_paused = False
 focus_check_id = None
 now_playing_label = None
@@ -105,7 +105,7 @@ def update_playback_time(schedule=True):
 
 
 def song_title(path):
-    """Build a display title without changing the song's file path."""
+    
     import re
 
     basename = os.path.basename(path)
@@ -121,15 +121,15 @@ def song_title(path):
 
 
 def playlist_row_values(entry):
-    """Keep title and duration separate for both inserts and theme rebuilds."""
+    
     duration = entry.get("duration")
     return entry["name"], format_time(duration) if duration is not None else "--:--"
 
 
-MISSING = object()  # Length not known yet (new or changed file).
+MISSING = object()  
 duration_cache = {}
 duration_cache_dirty = False
-pending_durations = deque()  # Playlist entries whose length a worker thread reads.
+pending_durations = deque()  
 duration_results = queue.Queue()
 duration_worker = None
 duration_polling = False
@@ -140,7 +140,7 @@ def duration_cache_key(path):
 
 
 def lookup_duration(path):
-    """Cached length in seconds (None for unreadable files), or MISSING."""
+    
     try:
         stat = os.stat(path)
     except OSError:
@@ -177,9 +177,8 @@ def read_duration(path):
 
 
 def append_playlist_song(path, duration=MISSING, defer=False):
-    """Add a song row. With defer, an unknown length is read by a worker thread
-    after the window is up instead of blocking (bulk loads of many songs)."""
-    # Invalid files stay removable in the library and report errors when played.
+    
+    
     if duration is MISSING:
         duration = lookup_duration(path)
     if duration is MISSING and not defer:
@@ -195,7 +194,7 @@ def append_playlist_song(path, duration=MISSING, defer=False):
 
 
 def read_pending_durations():
-    """Worker thread: only reads files; Tk widgets are updated by poll_durations."""
+    
     while True:
         try:
             entry = pending_durations.popleft()
@@ -224,11 +223,11 @@ def poll_durations():
         entry["duration"] = duration
         remember_duration(entry["path"], duration)
         index = next((i for i, song in enumerate(playlist) if song is entry), None)
-        if index is not None:  # The song may have been deleted meanwhile.
+        if index is not None:  
             playlist_box.update_row(index, playlist_row_values(entry))
     working = duration_worker is not None and duration_worker.is_alive()
     if pending_durations and not working:
-        start_duration_worker()  # Songs queued just as the worker finished.
+        start_duration_worker()  
         working = True
     if pending_durations or working or not duration_results.empty():
         root.after(DURATION_POLL_MS, poll_durations)
@@ -245,7 +244,7 @@ def activate_playlist_song(event=None):
 
 
 def schedule_song_end(seconds, callback):
-    """Keep queue/loop transitions on the same pause-aware clock as the UI."""
+    
     clock = playback_clock
     generation = playback_gen
 
@@ -262,23 +261,23 @@ def schedule_song_end(seconds, callback):
     check()
 
 def switch_to_player():
-    """Switch focus to the MIDI player window."""
+    
     switch_to_window(root.winfo_id())
 
 def check_heartopia_focus():
-    """Check if Heartopia is still the active window, pause if not."""
+    
     global focus_check_id
     if playback_active and not is_paused:
         title = get_foreground_window_title()
         if HEARTOPIA_WINDOW_TITLES[0] not in title:
             pause_resume()
-    # Continue checking if still active
+    
     if playback_active:
         focus_check_id = root.after(FOCUS_CHECK_INTERVAL_MS, check_heartopia_focus)
     else:
         focus_check_id = None
 
-# Helpers
+
 def set_status(text):
     status_label.config(text=text)
 
@@ -292,7 +291,7 @@ def highlight_keys(keys):
         visualizer.show_keys([] if is_paused else keys,
                              list(player.note_map.values()) if player else [])
 
-# Playback control (no threads): scheduled via tkinter `after`
+
 playback_active = False
 playback_after_ids = []
 pressed_keys = []
@@ -334,7 +333,7 @@ def cancel_playback():
         pass
 
 def is_playback_fully_stopped():
-    """Ignore stale IDs and playback_active after natural completion."""
+    
     if is_paused or pressed_keys:
         return False
     pending = set(root.tk.splitlist(root.tk.call("after", "info")))
@@ -347,9 +346,7 @@ def close_app():
     root.destroy()
 
 def start_playback(events, speed=PLAYBACK_SPEED, on_key_press=None, song_name=None, duration=None):
-    """Play `events` (list of (delay, notes)) using tkinter `after` scheduling.
-    This avoids background threads and can be cancelled with `cancel_playback()`.
-    """
+    
     global playback_active, playback_after_ids, pressed_keys
     global playback_clock
     cancel_playback()
@@ -372,13 +369,13 @@ def start_playback(events, speed=PLAYBACK_SPEED, on_key_press=None, song_name=No
     clock = playback_clock
     event_time = 0.0
 
-    latest_press = {}  # Scan code -> token of the newest press of that key.
+    latest_press = {}  
 
     def scan_code(key):
         return key["scan_code"] if isinstance(key, dict) else key
 
     def release_press(key, token):
-        # An older note's timer must not cut off a newer press of the same key.
+        
         if latest_press.get(scan_code(key)) is token:
             del latest_press[scan_code(key)]
             release_keys([key])
@@ -406,11 +403,10 @@ def start_playback(events, speed=PLAYBACK_SPEED, on_key_press=None, song_name=No
             set_now_playing()
 
     def calculate_sustain_time(note):
-        """How long to hold a note's key: the arranged hold time, capped at
-        the game's maximum sustain (violin, cello) or the tap length."""
+        
         if not note or len(note) < 3 or note[2] <= 0:
             return KEY_HOLD_MS
-        # Other instruments tap; arrange shortens a tap before a quick repeat.
+        
         return min(SUSTAIN_MAX_MS.get(current_instrument, KEY_HOLD_MS), note[2])
 
     def play_note_index(i):
@@ -426,13 +422,13 @@ def start_playback(events, speed=PLAYBACK_SPEED, on_key_press=None, song_name=No
             if not playback_active:
                 return
 
-            # If paused, do not progress; keep checking until resumed.
+            
             if is_paused:
                 rid = root.after(PAUSE_POLL_INTERVAL_MS, do_notes)
                 playback_after_ids.append(rid)
                 return
 
-            # Pausing during a gap must preserve the remaining note delay.
+            
             remaining = target_time - clock.elapsed()
             if remaining > 0.001:
                 rid = root.after(max(1, math.ceil(remaining * 1000)), do_notes)
@@ -440,7 +436,7 @@ def start_playback(events, speed=PLAYBACK_SPEED, on_key_press=None, song_name=No
                 return
 
             for note in notes:
-                # Note is (name, octave, duration_ms)
+                
                 key = player.get_playable_key((note[0], note[1]))
                 if not key:
                     continue
@@ -448,7 +444,7 @@ def start_playback(events, speed=PLAYBACK_SPEED, on_key_press=None, song_name=No
                 token = object()
                 try:
                     if scan_code(key) in latest_press:
-                        release_key(key)  # Re-strike a key that is still held.
+                        release_key(key)  
                     press_key(key)
                     pressed_keys.append(key)
                     latest_press[scan_code(key)] = token
@@ -465,7 +461,7 @@ def start_playback(events, speed=PLAYBACK_SPEED, on_key_press=None, song_name=No
                 all_notes_played = True
                 if not pressed_keys:
                     set_now_playing()
-            # schedule next note
+            
             if my_gen == playback_gen and playback_active:
                 play_note_index(i+1)
 
@@ -476,7 +472,7 @@ def start_playback(events, speed=PLAYBACK_SPEED, on_key_press=None, song_name=No
     playback_after_ids.append(rid)
 
 def load_song(path):
-    """Parse a MIDI file and fit it to the current instrument."""
+    
     events, duration = parse_midi(path)
     events, report = arrange(events, player.note_map, current_instrument)
     return events, duration, report
@@ -488,7 +484,7 @@ def playing_status(name, report):
 
 
 def create_random_excerpt(events, duration):
-    """Return a random 20-25 second excerpt as relative-delay events."""
+    
     excerpt_duration = min(
         duration,
         random.uniform(MUSICAL_CHAIRS_MIN_SECONDS, MUSICAL_CHAIRS_MAX_SECONDS),
@@ -516,10 +512,10 @@ def on_playlist_select(event):
         current_index = sel[0]
 
 def update_status_wrap(event=None):
-    # Toplevel bindings also receive child Configure events.
+    
     status_label.config(wraplength=max(120, status_label.winfo_width()))
 
-# Playback controls
+
 def stop():
     global is_paused, musical_chairs_run_id
     musical_chairs_run_id += 1
@@ -568,10 +564,10 @@ def play_selected():
     set_status(playing_status(playlist[current_index]["name"], report))
     start_playback(events, on_key_press=highlight_keys,
                    song_name=playlist[current_index]["name"], duration=duration)
-    if switch_to_heartopia():  # Switch to Heartopia window for key presses
+    if switch_to_heartopia():  
         root.after(FOCUS_CHECK_INTERVAL_MS, check_heartopia_focus)
     
-    # If loop one is enabled, schedule replay after song ends
+    
     if loop_mode == "one":
         schedule_song_end(duration + SONG_END_BUFFER_SECONDS, play_selected)
 
@@ -582,7 +578,7 @@ def play_playlist():
         global current_index
         if idx >= len(playlist):
             if loop_mode == "all" and playlist:
-                play_next(0)  # Loop back to start
+                play_next(0)  
             else:
                 set_status("Playlist Finished")
             return
@@ -600,14 +596,14 @@ def play_playlist():
             return
         set_status(playing_status(playlist[idx]["name"], report))
         start_playback(events, on_key_press=highlight_keys, song_name=playlist[idx]["name"], duration=duration)
-        if switch_to_heartopia():  # Switch to Heartopia window for key presses
+        if switch_to_heartopia():  
             root.after(FOCUS_CHECK_INTERVAL_MS, check_heartopia_focus)
-        # Schedule next song with duration + 6 second buffer
+        
         schedule_song_end(duration + SONG_END_BUFFER_SECONDS, lambda: play_next(idx+1))
     play_next(current_index or 0)
 
 def play_musical_chairs():
-    """Play one bounded excerpt from one random playlist song."""
+    
     global current_index, musical_chairs_run_id
     stop()
     musical_chairs_run_id += 1
@@ -667,10 +663,10 @@ def pause_resume():
     highlight_keys(pressed_keys)
     if is_paused:
         set_status("Paused")
-        switch_to_player()  # Switch to player window when paused
+        switch_to_player()  
     else:
         set_status("Resumed")
-        switch_to_heartopia()  # Switch back to Heartopia when resumed
+        switch_to_heartopia()  
 
 def skip_next():
     global current_index
@@ -729,7 +725,7 @@ def toggle_loop():
     elif loop_mode == "one":
         loop_mode = "all"
         set_status("Loop: All Songs")
-    else:  # loop_mode == "all"
+    else:  
         loop_mode = "none"
         set_status("Loop: Off")
 
@@ -742,7 +738,7 @@ def on_instrument_change(event=None):
     set_status(f"Instrument: {INSTRUMENT_DISPLAY_NAMES[current_instrument]}")
     save_instrument()
 
-# Saving songs
+
 def save_playlist():
     save_playlist_paths([p["path"] for p in playlist])
     save_durations()
@@ -825,7 +821,7 @@ def load_layout():
     instrument_var.set(INSTRUMENT_DISPLAY_NAMES[current_instrument])
 
 def save_instrument():
-    save_layout()  # Save both layout and instrument together
+    save_layout()  
 
 
 def load_player_settings():
@@ -855,7 +851,7 @@ def apply_theme(name):
 
 
 def scan_midi_folder():
-    """Import only immediate MIDI files, in name order, preserving the queue."""
+    
     if not midi_folder:
         return
     normalize = lambda path: os.path.normcase(os.path.realpath(os.path.abspath(path)))
@@ -909,7 +905,7 @@ def playback_commands():
 
 
 def build_player_ui():
-    """Replace widgets only; playback callbacks always use the new globals."""
+    
     global playlist_box, status_label, instrument_var, transport_buttons
     global now_playing_label, visualizer, time_label, progress_bar
     theme = ui_theme.current()
@@ -1052,8 +1048,8 @@ def build_player_ui():
         playlist_box.activate(index)
     highlight_keys(pressed_keys)
     update_playback_time(schedule=False)
-    # Measure the finished layout using the actual Tk fonts/DPI. A fixed height
-    # can otherwise squeeze the playlist below its five requested rows.
+    
+    
     root.update_idletasks()
     minimum_width, minimum_height = root.minsize()
     root.minsize(minimum_width, max(minimum_height, root.winfo_reqheight()))

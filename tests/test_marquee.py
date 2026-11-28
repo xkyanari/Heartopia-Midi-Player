@@ -1,4 +1,4 @@
-"""Marquee timing checks run without Tk; widget checks skip without a display."""
+
 from contextlib import ExitStack
 from types import SimpleNamespace
 import tkinter as tk
@@ -47,9 +47,9 @@ class MarqueeTests(unittest.TestCase):
 
     def test_fitting_text_and_nothing_playing_stay_still(self):
         self.widget._restart()
-        self.widget.config(text="ten letters"[:10])  # Exactly the available width.
+        self.widget.config(text="ten letters"[:10])  
         self.assertFalse(self.pending)
-        self.widget.config(text="Nothing Playing")  # Even at a narrow width.
+        self.widget.config(text="Nothing Playing")  
         self.assertFalse(self.pending)
         self.assertEqual(self.widget._offset, 0)
 

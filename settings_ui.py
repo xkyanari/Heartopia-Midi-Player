@@ -1,4 +1,4 @@
-"""Single, modeless player settings window using the shared active palette."""
+
 import tkinter as tk
 from tkinter import filedialog
 
@@ -43,7 +43,7 @@ class SettingsWindow:
         frame.pack(fill=tk.X, padx=16, pady=(16, 0))
         tk.Label(frame, text=title, bg=theme.PANEL_COLOR, fg=theme.TEXT_COLOR,
                  font=config.UI_FONT, anchor="w").pack(fill=tk.X, padx=10, pady=(8, 4))
-        # A readonly entry keeps even very long paths within the window and selectable.
+        
         tk.Entry(frame, textvariable=variable, state="readonly", relief=tk.FLAT,
                  readonlybackground=theme.PANEL_COLOR, fg=theme.MUTED_TEXT_COLOR,
                  font=config.UI_FONT).pack(fill=tk.X, padx=10, pady=(0, 6))

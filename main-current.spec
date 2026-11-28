@@ -1,4 +1,4 @@
-# -*- mode: python ; coding: utf-8 -*-
+
 
 from pathlib import Path
 import re

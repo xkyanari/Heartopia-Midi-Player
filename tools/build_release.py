@@ -1,4 +1,4 @@
-"""Build the player from one snapshot; record the version after frozen checks."""
+
 import argparse
 from datetime import datetime
 import hashlib
@@ -35,8 +35,8 @@ def build():
     directory = ROOT / "build" / datetime.now().strftime("release-%Y%m%d-%H%M%S")
     snapshot = directory / "snapshot"
     snapshot.mkdir(parents=True)
-    # Explicit source allowlist: never copy local settings, songs, venvs
-    # or a stale dist directory into the release snapshot.
+    
+    
     sources = [p for p in ROOT.iterdir() if p.is_file() and
                (p.suffix in (".py", ".spec", ".md") or p.name.startswith("requirements")
                 or p.name == "version_info.txt")]
@@ -71,7 +71,7 @@ def build():
     output = checkout / "dist" / f"main-{following}.exe"
     destination = ROOT / "dist" / output.name
     destination.parent.mkdir(exist_ok=True)
-    # Review artifacts can be replaced by a later build of the same release.
+    
     shutil.copy2(output, destination)
     report["artifacts"]["player"] = {"path": str(destination), "bytes": destination.stat().st_size,
                                     "sha256": sha256(destination), "source": str(checkout)}

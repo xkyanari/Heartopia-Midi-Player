@@ -1,31 +1,31 @@
-# Python cache and local environments
+
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
-# PyInstaller generated output
+
 build/
 dist/
 *.manifest
 *.pkg
 
-# Local app state
+
 layout.json
 playlist.json
 durations.json
 
-# Local song library and exports
+
 songs/
 
-# Editor and OS noise
+
 .idea/
 .vscode/
 *.log
 Thumbs.db
 Desktop.ini
 
-# Allium local CI/agent settings and state (never commit)
+
 allium.yml
 allium.yaml
 .allium/

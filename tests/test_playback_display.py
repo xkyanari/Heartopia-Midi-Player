@@ -1,4 +1,4 @@
-"""Playback presentation follows actual held keys without a Tk display."""
+
 from contextlib import ExitStack
 import unittest
 from unittest.mock import Mock, patch
@@ -59,14 +59,14 @@ class PlaybackDisplayTests(unittest.TestCase):
     def test_overlapping_notes_and_natural_completion(self):
         self.start()
         self.label.config.assert_called_with(text="song.mid")
-        self.root.step()  # Begin scheduling MIDI notes.
-        self.root.step()  # First note.
-        self.root.step()  # Second note overlaps the first.
+        self.root.step()  
+        self.root.step()  
+        self.root.step()  
         self.visualizer.show_keys.assert_called_with(["a", "b"], ["a", "b"])
-        self.root.step()  # Release only the first note.
+        self.root.step()  
         self.visualizer.show_keys.assert_called_with(["b"], ["a", "b"])
         self.label.config.assert_called_with(text="song.mid")
-        self.root.step()  # Final note ends.
+        self.root.step()  
         self.visualizer.show_keys.assert_called_with([], ["a", "b"])
         self.label.config.assert_called_with(text="Nothing Playing")
 
@@ -123,9 +123,9 @@ class PlaybackDisplayTests(unittest.TestCase):
         self.root.time = 7000
         self.assertEqual(main.playback_clock.remaining(), 9)
         main.pause_resume()
-        self.root.step()  # Original note callback at 10 seconds must wait.
+        self.root.step()  
         main.press_key.assert_not_called()
-        self.root.step()  # Remaining gap ends at 15 seconds.
+        self.root.step()  
         main.press_key.assert_called_once_with("a")
 
     def test_playlist_transition_waits_for_paused_time(self):
@@ -136,8 +136,8 @@ class PlaybackDisplayTests(unittest.TestCase):
         main.pause_resume()
         self.root.time = 7000
         main.pause_resume()
-        self.root.step()  # Begin note scheduler (empty MIDI).
-        self.root.step()  # Original end callback, now too early.
+        self.root.step()  
+        self.root.step()  
         finished.assert_not_called()
         self.root.step()
         finished.assert_called_once_with()

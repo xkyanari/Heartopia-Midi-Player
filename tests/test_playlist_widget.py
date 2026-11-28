@@ -1,4 +1,4 @@
-"""Exercise the playlist adapter without creating a Tk window."""
+
 from contextlib import ExitStack
 import unittest
 from unittest.mock import Mock, patch

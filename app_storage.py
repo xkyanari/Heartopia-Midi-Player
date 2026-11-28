@@ -13,15 +13,15 @@ from app_config import (
 
 @contextmanager
 def state_file_lock():
-    """Shared cross-process lock for settings and the future temp-file registry."""
+    
     import msvcrt
 
     app_data = os.path.join(
         os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), APP_DATA_FOLDER
     )
     os.makedirs(app_data, exist_ok=True)
-    # Lock a separate, persistent file: replacing a JSON file must not replace
-    # the lock itself. Never unlink this file while another instance may use it.
+    
+    
     with open(os.path.join(app_data, STATE_LOCK_FILE), "a+b") as lock:
         deadline = time.monotonic() + STATE_LOCK_TIMEOUT_SECONDS
         while True:
@@ -44,7 +44,7 @@ def state_file_lock():
 
 
 def load_settings():
-    """Read settings without creating or repairing a missing/corrupt file."""
+    
     try:
         with open(LAYOUT_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -54,7 +54,7 @@ def load_settings():
 
 
 def save_settings(updates):
-    """Merge only supplied keys under the shared lock, then publish atomically."""
+    
     with state_file_lock():
         data = load_settings()
         data.update(updates)
@@ -92,7 +92,7 @@ def load_playlist_paths():
 
 
 def load_duration_cache():
-    """{normalized path: {"size", "mtime_ns", "duration"}}; empty when missing or corrupt."""
+    
     try:
         with open(DURATION_CACHE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -102,7 +102,7 @@ def load_duration_cache():
 
 
 def save_duration_cache(cache):
-    """Best effort: the cache only speeds up startup, so write failures are ignored."""
+    
     temporary = DURATION_CACHE_FILE + ".tmp"
     try:
         with open(temporary, "w", encoding="utf-8") as f:
@@ -116,18 +116,14 @@ def save_duration_cache(cache):
 
 
 def write_m3u(path, songs):
-    """Winamp-style extended M3U (UTF-8). songs: dicts with name, path and duration.
-
-    Paths are written relative to the playlist when possible, so a folder of
-    songs plus its playlist can be moved together.
-    """
+    
     folder = os.path.dirname(os.path.abspath(path))
     lines = ["#EXTM3U"]
     for song in songs:
         seconds = -1 if song.get("duration") is None else round(song["duration"])
         try:
             location = os.path.relpath(song["path"], folder)
-        except ValueError:  # Different drive on Windows.
+        except ValueError:  
             location = os.path.abspath(song["path"])
         lines += [f"#EXTINF:{seconds},{song['name']}", location]
     with open(path, "w", encoding="utf-8") as f:
@@ -135,7 +131,7 @@ def write_m3u(path, songs):
 
 
 def read_m3u(path):
-    """[(absolute song path, seconds or None)] from an M3U/M3U8 playlist."""
+    
     folder = os.path.dirname(os.path.abspath(path))
     with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
         lines = [line.strip() for line in f]

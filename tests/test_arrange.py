@@ -23,7 +23,7 @@ class ArrangeTests(unittest.TestCase):
         self.assertEqual(instrument_range(note_map("cello")), (36, 60, False))
 
     def test_every_note_is_playable_on_every_instrument(self):
-        # Wide piano transcription: A0 bass to C8 sparkle, with accidentals.
+        
         events = [(0.0, chord("A0", "C#4", "E4", "C8")), (0.5, chord("F#2", "A#5", "D#7")),
                   (0.5, chord("G1", "B3", "D5", "F5", "G6"))]
         for instrument in ("piano", "lute", "wooden bass", "recorder", "violin", "cello"):
@@ -36,24 +36,24 @@ class ArrangeTests(unittest.TestCase):
                         self.assertIn((note[0], note[1]), player.note_map)
 
     def test_white_key_instruments_transpose_to_the_key_with_fewest_accidentals(self):
-        # E-flat major scale; one semitone up/down is not enough, so a global shift is expected.
+        
         scale = ["D#4", "F4", "G4", "G#4", "A#4", "C5", "D5", "D#5"]
         events = [(0.0 if i == 0 else 0.25, chord(name)) for i, name in enumerate(scale)]
         arranged, report = arrange(events, note_map("violin"), "violin")
         self.assertEqual(report["snapped"], 0)
         self.assertEqual(report["kept"], len(scale))
-        self.assertEqual(report["transpose"] % 12, 9)  # E-flat -> C major.
+        self.assertEqual(report["transpose"] % 12, 9)  
         melody = [notes[0] for notes in numbers(arranged)]
-        self.assertEqual(melody, sorted(melody))  # Scale still rises.
+        self.assertEqual(melody, sorted(melody))  
 
     def test_piano_keeps_key_and_only_moves_by_octaves(self):
         events = [(0.0, chord("D#6", "G6")), (0.5, chord("A#6"))]
         arranged, report = arrange(events, note_map("piano"), "piano")
         self.assertEqual(report["transpose"] % 12, 0)
-        self.assertEqual(numbers(arranged), [[79, 75], [82]])  # Melody first, down an octave.
+        self.assertEqual(numbers(arranged), [[79, 75], [82]])  
 
     def test_low_bass_does_not_move_an_in_range_melody(self):
-        # Bass below the piano's C3 folds up; it must not push the song up an octave.
+        
         events = [(0.0 if i == 0 else 0.5, chord("C2", "E2", "G2", name))
                   for i, name in enumerate(["E4", "G4", "C5", "B4"])]
         arranged, report = arrange(events, note_map("piano"), "piano")
@@ -61,7 +61,7 @@ class ArrangeTests(unittest.TestCase):
         self.assertEqual([notes[0] for notes in numbers(arranged)], [64, 67, 72, 71])
 
     def test_song_already_in_c_is_not_transposed_on_white_key_instruments(self):
-        # C major with one short chromatic passing note.
+        
         events = [(0.0 if i == 0 else 0.25, chord(name))
                   for i, name in enumerate(["C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6"])]
         events.insert(4, (0.25, chord("F#5", duration=100)))
@@ -71,19 +71,19 @@ class ArrangeTests(unittest.TestCase):
         events = [(0.0, chord("C4", "E4") + chord("G4", velocity=5)),
                   (0.5, chord("D4", duration=10, velocity=30)), (0.5, chord("F4", duration=1))]
         arranged, _ = arrange(events, note_map("piano"), "piano")
-        self.assertEqual(numbers(arranged), [[64, 60], [65]])  # Loud 1 ms re-strike kept.
+        self.assertEqual(numbers(arranged), [[64, 60], [65]])  
         quiet = [(0.0, chord("C4", velocity=5))]
         self.assertEqual(numbers(arrange(quiet, note_map("piano"), "piano")[0]), [[60]])
 
     def test_chords_are_capped_deduplicated_and_keep_melody_and_bass(self):
-        # Melody is in range, so no shift; C2 folds onto C3. Cap keeps top, bottom, then the loudest.
+        
         events = [(0.0, chord("C3", "E4", "G4", velocity=40) + chord("C2", velocity=90)
                    + chord("B4", velocity=100) + chord("D4", velocity=70))]
         arranged, _ = arrange(events, note_map("piano"), "piano")
         played = numbers(arranged)[0]
         self.assertEqual(len(played), 4)
         self.assertEqual(len(set(played)), 4)
-        self.assertEqual(played, [71, 48, 62, 64])  # B4 melody, C3 bass, then D4 and E4.
+        self.assertEqual(played, [71, 48, 62, 64])  
 
     def test_notes_folding_onto_one_key_play_once(self):
         arranged, _ = arrange([(0.0, chord("C3", "C6", "C7"))], note_map("violin"), "violin")
@@ -98,7 +98,7 @@ class ArrangeTests(unittest.TestCase):
         self.assertAlmostEqual(arranged[1][0], 1.01)
 
     def held_keys(self, arranged):
-        """Most keys down at once, and presses of a key that is still down."""
+        
         time, ends, most, repressed = 0.0, {}, 0, 0
         for delay, notes in arranged:
             time += delay
@@ -110,7 +110,7 @@ class ArrangeTests(unittest.TestCase):
         return most, repressed
 
     def test_violin_melody_is_legato_and_accompaniment_short(self):
-        # Pedalled piano: every note rings for 3 s.
+        
         events = [(0.0 if i == 0 else 0.5, chord("C3", "G3", name, duration=3000))
                   for i, name in enumerate(["E5", "F5", "G5"])]
         arranged, _ = arrange(events, note_map("violin"), "violin")
@@ -130,7 +130,7 @@ class ArrangeTests(unittest.TestCase):
                 self.assertTrue(all(note[2] <= 5000 for _, notes in arranged for note in notes))
 
     def test_holds_cut_short_are_whole_milliseconds(self):
-        # A held chord cut short by a new chord 21.35 ms later (Tk timers need ints).
+        
         events = [(0.0, chord("C4", "E4", "G4", duration=3000)), (0.02135, chord("A4", "C5", "E5"))]
         for instrument in ("violin", "cello"):
             with self.subTest(instrument=instrument):
@@ -141,7 +141,7 @@ class ArrangeTests(unittest.TestCase):
                         self.assertGreaterEqual(note[2], 30)
 
     def test_struck_instruments_tap_and_let_go_before_quick_repeats(self):
-        # Repeated eighth notes 150 ms apart, then a long note.
+        
         events = [(0.0, chord("G4")), (0.15, chord("G4")), (0.15, chord("G4", "C4", duration=3000))]
         for instrument in ("piano", "lute"):
             with self.subTest(instrument=instrument):

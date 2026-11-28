@@ -1,4 +1,4 @@
-"""Six player designs, independent of Tk and persisted settings."""
+
 from types import SimpleNamespace
 
 import app_config as config

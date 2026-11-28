@@ -1,4 +1,4 @@
-"""Check theme interactions with real Tk widgets when a display is available."""
+
 import tkinter as tk
 from tkinter import ttk
 import unittest
@@ -69,7 +69,7 @@ class ThemeTests(unittest.TestCase):
                 self.assertEqual(widget.cget("background"), base)
                 widget.invoke()
                 command.assert_called_once_with()
-                # Disabled buttons must not change styling on hover.
+                
                 widget.configure(state=tk.DISABLED)
                 for event in ("<Enter>", "<Leave>"):
                     widget.event_generate(event)
@@ -86,7 +86,7 @@ class ThemeTests(unittest.TestCase):
         style = ttk.Style(self.root)
         original_theme = style.theme_use()
         style_combobox(self.root)
-        style_combobox(self.root)  # Safe to configure another player window.
+        style_combobox(self.root)  
         self.assertEqual(style.theme_use(), original_theme)
         self.assertEqual(style.lookup("Player.TCombobox", "fieldbackground", ("readonly",)),
                          config.PANEL_COLOR)
@@ -102,7 +102,7 @@ class ThemeTests(unittest.TestCase):
     def test_compact_player_fits_and_keeps_transport_commands(self):
         import main
 
-        # Build the actual window without starting services or reading user state.
+        
         commands = ("skip_previous", "play_selected", "play_playlist",
                     "pause_resume", "stop", "skip_next", "toggle_loop",
                     "play_musical_chairs", "load_midi", "delete_selected")
@@ -124,7 +124,7 @@ class ThemeTests(unittest.TestCase):
             main.set_now_playing("example.mid")
             main.set_status("Paused")
             self.assertEqual(main.now_playing_label.cget("text"), "example.mid")
-            # Long names stay on one line and cannot push controls off-screen.
+            
             main.set_now_playing("very long song name " * 20 + ".mid")
 
             def descendants(widget):
@@ -144,8 +144,8 @@ class ThemeTests(unittest.TestCase):
                 buttons[labels[key]].invoke()
                 callback.assert_called_once_with()
 
-            # Check every visible control stays inside the compact window and
-            # the expanding playlist remains usable at each supported size.
+            
+            
             for size in ("430x440", config.WINDOW_SIZE, "640x600"):
                 self.root.geometry(size)
                 self.root.update()

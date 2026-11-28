@@ -8,7 +8,7 @@ from midi_parser import parse_midi
 
 
 def write_midi(messages):
-    """messages: (seconds_since_previous, type, note, velocity) at 120 BPM, 480 ticks per beat."""
+    
     midi = mido.MidiFile(ticks_per_beat=480)
     track = mido.MidiTrack()
     midi.tracks.append(track)
@@ -28,7 +28,7 @@ class ParseMidiTests(unittest.TestCase):
         return [(round(delay, 3), notes) for delay, notes in events]
 
     def test_restrike_before_note_off_keeps_both_notes(self):
-        # Transcribers write the new note-on before the old note-off at the same instant.
+        
         events = self.parse([(0, "note_on", 67, 80), (0.25, "note_on", 67, 90),
                              (0, "note_off", 67, 0), (0.25, "note_off", 67, 0)])
         self.assertEqual(events, [(0.0, [("G", 4, 250, 80)]), (0.25, [("G", 4, 250, 90)])])
